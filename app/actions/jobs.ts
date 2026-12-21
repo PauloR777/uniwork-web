@@ -1,135 +1,70 @@
-'use server'
+'use server';
 
-import connectToDatabase from '@/lib/mongodb';
-import Job from '@/models/Job';
-import { revalidatePath } from 'next/cache';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
+import { backendJson } from '@/lib/backend-api';
+import type { JobRecord } from '@/types';
 
-const JobSchema = z.object({
-  title: z.string().min(3, "หัวข้องานสั้นเกินไป").max(50, "หัวข้องานยาวเกินไป"),
-  location: z.string().min(2, "กรุณาระบุสถานที่ให้ชัดเจน"),
-  desc: z.string().min(5, "รายละเอียดงานต้องมีความชัดเจน"),
-  price: z.number().positive("ค่าจ้างต้องมากกว่า 0 บาท"),
-  contact: z.string().regex(/^0\d{9}$/, "เบอร์โทรศัพท์ต้องมี 10 หลักและขึ้นต้นด้วย 0"),
-  payment: z.string()
-});
-
-export async function getJobs() {
-  await connectToDatabase();
-  const jobs = await Job.find({ status: 'available' }).sort({ createdAt: -1 }).lean();
-  return JSON.parse(JSON.stringify(jobs)); 
-}
-
-export async function getJobById(jobId: string) {
-  await connectToDatabase();
-  const job = await Job.findById(jobId).lean();
-  return job ? JSON.parse(JSON.stringify(job)) : null;
-}
-
-export async function createJob(formData: FormData) {
-  await connectToDatabase();
-  const cookieStore = await cookies();
-  const currentStudentId = cookieStore.get('studentId')?.value;
-  
-  if (!currentStudentId) throw new Error("Unauthorized");
-
-  const validation = JobSchema.safeParse({
+function jobInput(formData: FormData) {
+  return {
     title: formData.get('title'),
     location: formData.get('location'),
     desc: formData.get('desc'),
-    price: Number(formData.get('price')),
     contact: formData.get('contact'),
-    payment: formData.get('payment')
-  });
+    price: Number(formData.get('price')),
+    payment: formData.get('payment'),
+  };
+}
 
-  if (!validation.success) return { error: validation.error.issues[0]?.message ?? 'ข้อมูลไม่ถูกต้อง' };
+export async function getJobs(): Promise<JobRecord[]> {
+  return backendJson<JobRecord[]>('/jobs');
+}
 
-  await Job.create({
-    ...validation.data,
-    studentId: currentStudentId,
-  });
+export async function getJobById(jobId: string): Promise<JobRecord | null> {
+  try {
+    return await backendJson<JobRecord>(`/jobs/${encodeURIComponent(jobId)}`);
+  } catch {
+    return null;
+  }
+}
 
-  revalidatePath('/'); 
+export async function createJob(formData: FormData) {
+  try {
+    await backendJson('/jobs', { method: 'POST', body: JSON.stringify(jobInput(formData)) });
+    revalidatePath('/');
+    return { success: true };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'สร้างโพสต์ไม่สำเร็จ' };
+  }
 }
 
 export async function acceptJob(jobId: string) {
-  await connectToDatabase();
-  const cookieStore = await cookies();
-  const currentStudentId = cookieStore.get('studentId')?.value;
-  
-  if (!currentStudentId) return;
-
-  const job = await Job.findById(jobId);
-  if (job.studentId === currentStudentId) return; // ดักจับขั้นสุด: ป้องกันการกดรับงานตัวเองผ่าน API
-
-  await Job.findByIdAndUpdate(jobId, { 
-    status: 'accepted',
-    acceptedBy: currentStudentId 
-  });
-  
-  revalidatePath('/');
+  await backendJson(`/jobs/${encodeURIComponent(jobId)}/accept`, { method: 'POST' });
   redirect('/my-jobs');
 }
 
 export async function deleteJob(jobId: string) {
-  await connectToDatabase();
-  const cookieStore = await cookies();
-  const currentStudentId = cookieStore.get('studentId')?.value;
-  
-  const job = await Job.findById(jobId);
-  if (job && job.studentId === currentStudentId) {
-    await Job.findByIdAndDelete(jobId);
-    revalidatePath('/');
-  }
+  await backendJson(`/jobs/${encodeURIComponent(jobId)}`, { method: 'DELETE' });
+  revalidatePath('/');
 }
 
-export async function updateJob(jobId: string, formData: FormData) {
-  await connectToDatabase();
-  const cookieStore = await cookies();
-  const currentStudentId = cookieStore.get('studentId')?.value;
-
-  const job = await Job.findById(jobId);
-  if (job && job.studentId === currentStudentId) {
-    await Job.findByIdAndUpdate(jobId, {
-      title: formData.get('title'),
-      location: formData.get('location'),
-      desc: formData.get('desc'),
-      contact: formData.get('contact'),
-      price: Number(formData.get('price')),
-      payment: formData.get('payment'),
-    });
-    revalidatePath('/');
-  }
+export async function updateJob(jobId: string, formData: FormData): Promise<void> {
+  await backendJson(`/jobs/${encodeURIComponent(jobId)}`, {
+    method: 'PATCH', body: JSON.stringify(jobInput(formData)),
+  });
+  revalidatePath('/');
 }
 
-export async function getMyAcceptedJobs() {
-  await connectToDatabase();
-  const cookieStore = await cookies();
-  const currentStudentId = cookieStore.get('studentId')?.value;
-  if (!currentStudentId) return [];
-  const jobs = await Job.find({ status: 'accepted', acceptedBy: currentStudentId }).sort({ updatedAt: -1 }).lean();
-  return JSON.parse(JSON.stringify(jobs)); 
+export async function getMyAcceptedJobs(): Promise<JobRecord[]> {
+  return backendJson<JobRecord[]>('/jobs/mine/accepted');
 }
 
 export async function completeJob(jobId: string) {
-  await connectToDatabase();
-  await Job.findByIdAndUpdate(jobId, { status: 'completed' });
+  await backendJson(`/jobs/${encodeURIComponent(jobId)}/complete`, { method: 'POST' });
   revalidatePath('/my-jobs');
+  revalidatePath('/history');
 }
 
-export async function getHistory() {
-  await connectToDatabase();
-  const cookieStore = await cookies();
-  const currentStudentId = cookieStore.get('studentId')?.value;
-  if (!currentStudentId) return null;
-
-  const myPosts = await Job.find({ studentId: currentStudentId }).sort({ createdAt: -1 }).lean();
-  const myWorkedJobs = await Job.find({ acceptedBy: currentStudentId }).sort({ updatedAt: -1 }).lean();
-
-  return {
-    posted: JSON.parse(JSON.stringify(myPosts)),
-    worked: JSON.parse(JSON.stringify(myWorkedJobs))
-  };
+export async function getHistory(): Promise<{ posted: JobRecord[]; worked: JobRecord[] } | null> {
+  return backendJson<{ posted: JobRecord[]; worked: JobRecord[] }>('/jobs/history');
 }

@@ -1,7 +1,7 @@
 import { getJobs, createJob } from '@/app/actions/jobs';
 import { logoutStudent } from '@/app/actions/auth';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { getCurrentStudentId } from '@/lib/session';
 import AcceptButton from './components/AcceptButton';
 import PostOwnerActions from './components/PostOwnerActions';
 import Link from 'next/link';
@@ -9,218 +9,156 @@ import Link from 'next/link';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const cookieStore = await cookies();
-  const currentStudentId = cookieStore.get('studentId')?.value;
-
+  const currentStudentId = await getCurrentStudentId();
   if (!currentStudentId) redirect('/login');
-
   const jobs = await getJobs();
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 pb-20 selection:bg-indigo-100">
-
-      {/* 🌐 TOP BAR - Glassmorphism นิดๆ ให้ดูแพง */}
-      <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-5xl mx-auto px-4 h-16 flex justify-between items-center overflow-x-auto">
-
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group shrink-0 mr-4">
-            <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
-              <span className="text-sm">💼</span>
-            </div>
-            <span className="text-xl font-black text-slate-900 tracking-tight group-hover:text-indigo-600 transition-colors">
-              UniWork
-            </span>
+    <div className="min-h-screen bg-[#f7f6f1] pb-16 text-[#183b35] selection:bg-[#d7f36b]">
+      <header className="sticky top-0 z-30 border-b border-[#e7e5dc] bg-[#f7f6f1]/90 backdrop-blur-xl">
+        <nav className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/" className="group flex shrink-0 items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#d7f36b] text-sm font-black shadow-[3px_3px_0_#183b35] transition group-hover:-translate-y-0.5">UW</span>
+            <span className="text-xl font-black tracking-tight">UniWork<span className="text-[#ef7258]">.</span></span>
           </Link>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <Link href="/my-jobs" className="flex items-center gap-1.5 text-xs md:text-sm font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-4 py-2 rounded-xl transition-all shadow-sm border border-indigo-100 hover:-translate-y-0.5">
-              <span>🎒</span> งานของฉัน
-            </Link>
-
-            <Link href="/history" className="flex items-center gap-1.5 text-xs md:text-sm font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-4 py-2 rounded-xl transition-all shadow-sm border border-amber-100 hover:-translate-y-0.5">
-              <span>📜</span> ประวัติ
-            </Link>
-
-            <div className="flex items-center gap-3 pl-4 border-l-2 border-slate-200">
-              <div className="flex flex-col items-end hidden sm:flex">
-                <span className="text-[10px] font-bold text-slate-400 tracking-wider">STUDENT ID</span>
-                <span className="text-sm font-black text-slate-700 leading-none">{currentStudentId}</span>
-              </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link href="/my-jobs" className="rounded-full px-3 py-2 text-xs font-bold text-[#526b64] transition hover:bg-white hover:text-[#183b35] sm:px-4 sm:text-sm">🎒 งานที่รับ</Link>
+            <Link href="/history" className="rounded-full px-3 py-2 text-xs font-bold text-[#526b64] transition hover:bg-white hover:text-[#183b35] sm:px-4 sm:text-sm">🗂️ ประวัติ</Link>
+            <div className="ml-1 flex items-center gap-2 border-l border-[#deddd4] pl-3 sm:ml-2 sm:pl-4">
+              <span className="hidden rounded-full bg-white px-3 py-2 text-xs font-bold text-[#526b64] sm:inline-flex">รหัส {currentStudentId}</span>
               <form action={logoutStudent}>
-                <button type="submit" className="w-8 h-8 bg-slate-100 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-full flex items-center justify-center transition-colors shadow-inner" title="ออกจากระบบ">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                </button>
+                <button type="submit" className="rounded-full border border-[#e5e2d7] bg-white px-3 py-2 text-xs font-bold text-[#526b64] transition hover:border-[#ef7258] hover:text-[#d75a42]">ออกจากระบบ</button>
               </form>
             </div>
           </div>
-        </div>
+        </nav>
       </header>
 
-      <main className="max-w-5xl mx-auto mt-8 px-4 flex flex-col md:flex-row gap-8 items-start">
-
-        {/* =========================================
-            📱 ฝั่งซ้าย: FEED กระดานงาน
-            ========================================= */}
-        <section className="w-full md:w-2/3 flex flex-col gap-6">
-          <div className="flex items-center justify-between border-b-2 border-indigo-100 pb-3">
-            <h2 className="text-2xl font-black text-slate-800 flex items-center gap-2">
-              🔥 กระดานงานด่วน
-            </h2>
-            <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">อัปเดตล่าสุด</span>
+      <main className="mx-auto max-w-6xl px-4 sm:px-6">
+        <section className="relative mt-7 overflow-hidden rounded-[30px] bg-[#183b35] px-6 py-8 text-white shadow-[0_20px_60px_-36px_rgba(24,59,53,.55)] sm:mt-10 sm:px-10 sm:py-10">
+          <div className="absolute -right-12 -top-24 h-64 w-64 rounded-full border-[34px] border-white/[0.06] sm:right-10 sm:top-[-100px] sm:h-80 sm:w-80" />
+          <div className="absolute -bottom-24 right-24 h-52 w-52 rounded-full bg-[#ef7258]/80 blur-[1px] sm:right-60" />
+          <div className="relative z-10 max-w-3xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-[#d7f36b]">
+              <span className="h-2 w-2 rounded-full bg-[#d7f36b]" /> พื้นที่งานของเด็กมหาลัย
+            </span>
+            <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">มีเวลาว่าง?<br className="sm:hidden" /> เปลี่ยนเป็น<span className="text-[#d7f36b]">ค่าขนม</span>กัน</h1>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-white/70 sm:text-base">หางานใกล้มอ รับงานตามเวลาว่าง หรือโพสต์หาเพื่อนมาช่วยได้ในที่เดียว</p>
+            <div className="mt-7 flex flex-wrap gap-2 text-xs font-bold sm:text-sm">
+              <span className="rounded-full bg-white/10 px-3 py-2">🕒 เลือกเวลาที่ไหว</span>
+              <span className="rounded-full bg-white/10 px-3 py-2">📍 งานรอบมหาลัย</span>
+              <span className="rounded-full bg-white/10 px-3 py-2">💸 เห็นค่าจ้างชัด ๆ</span>
+            </div>
           </div>
-
-          {jobs.length === 0 ? (
-            <div className="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-12 text-center">
-              <span className="text-5xl opacity-30 block mb-4">💤</span>
-              <h3 className="text-lg font-bold text-slate-600">ยังไม่มีใครตั้งโพสต์เลย</h3>
-              <p className="text-slate-400 text-sm mt-1">เป็นโอกาสดีที่คุณจะโพสต์หางาน หรือไปนอนพักก่อนก็ได้</p>
-            </div>
-          ) : (
-            <div className="grid gap-6">
-              {jobs.map((job: any) => (
-                <div key={job._id} className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 group hover:-translate-y-1">
-
-                  {/* Header: ผู้โพสต์ */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-gradient-to-br from-indigo-100 to-purple-100 text-indigo-600 rounded-2xl flex items-center justify-center font-bold text-xl shadow-inner">
-                        👽
-                      </div>
-                      <div>
-                        <p className="font-black text-slate-900 leading-tight">{job.studentId}</p>
-                        <p className="text-[11px] font-bold text-indigo-500 uppercase tracking-wider">กำลังหาคนใจดีมาช่วย</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Content: รายละเอียดหลัก */}
-                  <h3 className="text-2xl font-black text-slate-800 mb-4 group-hover:text-indigo-600 transition-colors">{job.title}</h3>
-
-                  <div className="flex flex-wrap gap-2 text-sm font-bold mb-5">
-                    <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-1.5 rounded-xl shadow-sm flex items-center gap-1.5">
-                      <span className="text-lg leading-none">💸</span> ฿{job.price}
-                    </span>
-                    <span className="bg-slate-50 border border-slate-200 text-slate-700 px-4 py-1.5 rounded-xl shadow-sm flex items-center gap-1.5">
-                      <span className="text-lg leading-none">📍</span> {job.location}
-                    </span>
-                  </div>
-
-                  {/* Details: Accordion */}
-                  <details className="group/details bg-slate-50 border border-slate-200 rounded-2xl mb-5 overflow-hidden transition-all">
-                    <summary className="p-4 font-bold text-sm text-indigo-600 outline-none list-none flex justify-between items-center cursor-pointer hover:bg-slate-100 transition-colors">
-                      <span className="flex items-center gap-2">👇 <span className="underline decoration-indigo-200 underline-offset-4">ดูรายละเอียดเพิ่มเติม</span></span>
-                      <span className="group-open/details:rotate-180 transition-transform duration-300 bg-white p-1 rounded-full shadow-sm">▼</span>
-                    </summary>
-                    <div className="p-5 pt-2 text-sm text-slate-700 bg-white border-t border-slate-100">
-                      <div className="mb-4">
-                        <span className="block text-xs font-black text-slate-400 mb-1 tracking-wider">📝 บรีฟงาน</span>
-                        <p className="whitespace-pre-line leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">{job.desc}</p>
-                      </div>
-                      <div className="flex flex-col sm:flex-row gap-4">
-                        <div className="flex-1 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                          <span className="block text-xs font-black text-slate-400 mb-0.5 tracking-wider">💳 วิธีจ่ายเงิน</span>
-                          <span className="font-bold text-slate-800">{job.payment}</span>
-                        </div>
-                        <div className="flex-1 bg-red-50 p-3 rounded-xl border border-red-100">
-                          <span className="block text-xs font-black text-red-400 mb-0.5 tracking-wider">📞 เบอร์โทรศัพท์</span>
-                          <span className="font-black text-red-600 tracking-wider">{job.contact}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </details>
-
-                  {/* Action Buttons */}
-                  {job.studentId === currentStudentId ? (
-                    <PostOwnerActions job={job} />
-                  ) : (
-                    <AcceptButton jobId={job._id} />
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+          <span className="absolute bottom-6 right-7 hidden rotate-[-8deg] rounded-xl bg-[#d7f36b] px-4 py-2 text-xs font-black text-[#183b35] shadow-lg sm:block">งานเล็ก เงินเข้า ✦</span>
         </section>
 
-        {/* =========================================
-            💻 ฝั่งขวา: SIDEBAR (ฟอร์มตั้งโพสต์)
-            ========================================= */}
-        <section className="w-full md:w-1/3 sticky top-24">
-          <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xl shadow-indigo-100/50">
-
-            <div className="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
-              <div className="w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center text-white shadow-md">
-                📢
+        <div className="mt-8 grid items-start gap-7 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <section>
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#ef7258]">Campus gigs</p>
+                <h2 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">งานน่าสนใจช่วงนี้ <span className="text-[#ef7258]">✳</span></h2>
               </div>
-              <h2 className="text-xl font-black text-slate-800">สร้างโพสต์ใหม่</h2>
+              <span className="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[#73817b] shadow-sm">{jobs.length} งานเปิดรับ</span>
             </div>
 
-            <form
-              action={async (formData: FormData) => {
+            {jobs.length === 0 ? (
+              <div className="rounded-[28px] border border-dashed border-[#d8d8ca] bg-white/70 px-6 py-14 text-center">
+                <span className="text-5xl">☕</span>
+                <h3 className="mt-4 text-xl font-black">บอร์ดยังโล่งอยู่เลย</h3>
+                <p className="mt-2 text-sm text-[#7a8781]">มีงานที่อยากให้เพื่อนช่วย? ลองโพสต์ไว้ก่อนได้เลย</p>
+              </div>
+            ) : (
+              <div className="grid gap-4">
+                {jobs.map((job) => (
+                  <article key={job._id} className="group rounded-[26px] border border-[#e8e6dc] bg-white p-5 shadow-[0_8px_30px_-25px_rgba(24,59,53,.4)] transition duration-200 hover:-translate-y-0.5 hover:border-[#cddc9c] hover:shadow-[0_18px_38px_-28px_rgba(24,59,53,.5)] sm:p-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#f1f3e8] text-xl">🧑‍🎓</span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-black">{job.studentId}</p>
+                          <p className="mt-0.5 text-xs text-[#89928c]">กำลังหาเพื่อนมาช่วยงาน</p>
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-[#eff6d9] px-3 py-1.5 text-[11px] font-black text-[#547137]">เปิดรับอยู่</span>
+                    </div>
+
+                    <h3 className="mt-5 text-xl font-black leading-snug tracking-tight transition group-hover:text-[#477054] sm:text-2xl">{job.title}</h3>
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold sm:text-sm">
+                      <span className="rounded-full bg-[#f1f7e2] px-3 py-2 text-[#496b39]">💸 ฿{job.price}</span>
+                      <span className="rounded-full bg-[#f6f4ef] px-3 py-2 text-[#6d7972]">📍 {job.location}</span>
+                      <span className="rounded-full bg-[#fff1eb] px-3 py-2 text-[#ba5a43]">💳 {job.payment}</span>
+                    </div>
+
+                    <details className="group/details mt-4 rounded-2xl bg-[#f8f8f4]">
+                      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-bold text-[#526b64]">
+                        อ่านบรีฟกับช่องทางติดต่อ <span className="transition group-open/details:rotate-180">⌄</span>
+                      </summary>
+                      <div className="border-t border-[#e9e8df] px-4 py-4 text-sm leading-6 text-[#65746d]">
+                        <p className="whitespace-pre-line">{job.desc}</p>
+                        <p className="mt-3 font-bold text-[#b7503f]">📞 ติดต่อ: {job.contact}</p>
+                      </div>
+                    </details>
+
+                    {job.studentId === currentStudentId ? <PostOwnerActions job={job} /> : <div className="mt-4"><AcceptButton jobId={job._id} /></div>}
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <aside className="lg:sticky lg:top-24">
+            <div className="overflow-hidden rounded-[28px] border border-[#e8e6dc] bg-white shadow-[0_16px_45px_-34px_rgba(24,59,53,.5)]">
+              <div className="bg-[#e9f2ce] px-6 py-5">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#66804a]">Got a gig?</p>
+                <h2 className="mt-1 text-2xl font-black tracking-tight">โพสต์งานของคุณ</h2>
+                <p className="mt-1 text-sm text-[#627458]">บอกโจทย์กับค่าจ้างให้ชัด เดี๋ยวเพื่อน ๆ มาช่วยเอง</p>
+              </div>
+
+              <form action={async (formData: FormData) => {
                 'use server';
                 await createJob(formData);
-              }}
-              className="flex flex-col gap-4"
-            >
-
-              <div>
-                <label className="block text-[10px] font-black text-slate-400 mb-1 tracking-widest uppercase">หัวชื่องาน</label>
-                <input
-                  name="title"
-                  required
-                  maxLength={50} // 🔴 เติมตรงนี้! บังคับห้ามเกิน 50 ตัวอักษร
-                  placeholder="เช่น จ้างไปต่อคิวตี 5"
-                  className="w-full text-sm font-semibold border border-slate-200 rounded-xl p-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 bg-slate-50 transition-all placeholder:font-normal placeholder:text-slate-400"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-black text-slate-500 mb-1 tracking-widest uppercase">สถานที่</label>
-                <input name="location" required placeholder="เช่น หน้ามอ, ใต้ตึกคณะ" className="w-full text-sm font-bold border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-indigo-400 focus:bg-indigo-50/30 bg-slate-50 transition-all placeholder:font-normal placeholder:text-slate-400" />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-black text-slate-500 mb-1 tracking-widest uppercase">รายละเอียด</label>
-                <textarea name="desc" required rows={3} placeholder="บอกมาเลยว่าต้องทำอะไรบ้าง..." className="w-full text-sm font-medium border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-indigo-400 focus:bg-indigo-50/30 bg-slate-50 resize-none transition-all placeholder:font-normal placeholder:text-slate-400"></textarea>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+              }} className="flex flex-col gap-4 p-5 sm:p-6">
                 <div>
-                  <label className="block text-[11px] font-black text-slate-500 mb-1 tracking-widest uppercase">ค่าตัว (฿)</label>
-                  <input name="price" type="number" required placeholder="ใจป้ำหน่อย" className="w-full text-lg border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-emerald-400 focus:bg-emerald-50/30 bg-slate-50 font-black text-emerald-600 transition-all placeholder:font-normal placeholder:text-slate-400 placeholder:text-sm" />
+                  <label htmlFor="title" className="mb-1.5 block text-xs font-black text-[#526b64]">ชื่องาน</label>
+                  <input id="title" name="title" required maxLength={50} placeholder="เช่น ช่วยถือบูธงานคณะ" className="w-full rounded-2xl border border-[#e5e4db] bg-[#fbfbf8] px-4 py-3 text-sm outline-none transition placeholder:text-[#a8afa8] focus:border-[#829b5d] focus:bg-white focus:ring-4 focus:ring-[#d7f36b]/25" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-black text-slate-500 mb-1 tracking-widest uppercase">เบอร์ติดต่อ</label>
-                  <input
-                    name="contact"
-                    type="tel"
-                    required
-                    maxLength={10}
-                    minLength={10}
-                    pattern="^0[0-9]{9}$"
-                    title="กรุณากรอกเบอร์โทรศัพท์ 10 หลัก และต้องขึ้นต้นด้วย 0 เท่านั้น"
-                    placeholder="08XXXXXXXX"
-                    className="w-full text-sm font-bold tracking-wider border-2 border-slate-100 rounded-xl p-3.5 outline-none focus:border-indigo-400 focus:bg-indigo-50/30 bg-slate-50 transition-all placeholder:font-normal placeholder:text-slate-400 placeholder:tracking-normal"
-                  />
+                  <label htmlFor="location" className="mb-1.5 block text-xs font-black text-[#526b64]">ที่ไหนอะ</label>
+                  <input id="location" name="location" required placeholder="เช่น หน้ามอ / ตึกคณะ" className="w-full rounded-2xl border border-[#e5e4db] bg-[#fbfbf8] px-4 py-3 text-sm outline-none transition placeholder:text-[#a8afa8] focus:border-[#829b5d] focus:bg-white focus:ring-4 focus:ring-[#d7f36b]/25" />
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-black text-slate-500 mb-1 tracking-widest uppercase">วิธีจ่ายเงิน</label>
-                <select name="payment" className="w-full text-sm font-bold border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-indigo-400 focus:bg-indigo-50/30 bg-slate-50 cursor-pointer transition-all text-slate-700">
-                  <option value="เงินสด">💵 จ่ายเงินสด</option>
-                  <option value="ออนไลน์">📱 โอนผ่านแอปธนาคาร</option>
-                  <option value="เลี้ยงข้าว">🧋 เลี้ยงน้ำ / เลี้ยงข้าว</option>
-                </select>
-              </div>
-
-              <button type="submit" className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black text-lg py-4 rounded-xl mt-4 transition-all active:scale-[0.98] shadow-lg hover:shadow-indigo-500/30 flex items-center justify-center gap-2">
-                🚀 ประกาศหาคนช่วย
-              </button>
-            </form>
-          </div>
-        </section>
-
+                <div>
+                  <label htmlFor="desc" className="mb-1.5 block text-xs font-black text-[#526b64]">ต้องช่วยอะไรบ้าง</label>
+                  <textarea id="desc" name="desc" required rows={3} placeholder="เวลา งานที่ต้องทำ รายละเอียดที่ควรรู้..." className="w-full resize-none rounded-2xl border border-[#e5e4db] bg-[#fbfbf8] px-4 py-3 text-sm outline-none transition placeholder:text-[#a8afa8] focus:border-[#829b5d] focus:bg-white focus:ring-4 focus:ring-[#d7f36b]/25" />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="price" className="mb-1.5 block text-xs font-black text-[#526b64]">ค่าจ้าง (บาท)</label>
+                    <input id="price" name="price" type="number" min="1" required placeholder="300" className="w-full rounded-2xl border border-[#e5e4db] bg-[#fbfbf8] px-4 py-3 text-sm outline-none transition placeholder:text-[#a8afa8] focus:border-[#829b5d] focus:bg-white focus:ring-4 focus:ring-[#d7f36b]/25" />
+                  </div>
+                  <div>
+                    <label htmlFor="contact" className="mb-1.5 block text-xs font-black text-[#526b64]">เบอร์ติดต่อ</label>
+                    <input id="contact" name="contact" type="tel" required maxLength={10} minLength={10} pattern="^0[0-9]{9}$" placeholder="08xxxxxxxx" className="w-full rounded-2xl border border-[#e5e4db] bg-[#fbfbf8] px-3 py-3 text-sm outline-none transition placeholder:text-[#a8afa8] focus:border-[#829b5d] focus:bg-white focus:ring-4 focus:ring-[#d7f36b]/25" />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="payment" className="mb-1.5 block text-xs font-black text-[#526b64]">สะดวกจ่ายแบบไหน</label>
+                  <select id="payment" name="payment" className="w-full rounded-2xl border border-[#e5e4db] bg-[#fbfbf8] px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#829b5d] focus:bg-white focus:ring-4 focus:ring-[#d7f36b]/25">
+                    <option value="เงินสด">เงินสด</option>
+                    <option value="ออนไลน์">โอนผ่านแอป</option>
+                    <option value="เลี้ยงข้าว">เลี้ยงข้าว / เลี้ยงน้ำ</option>
+                  </select>
+                </div>
+                <button type="submit" className="mt-1 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#183b35] px-5 py-3.5 text-sm font-black text-white shadow-[4px_4px_0_#d7f36b] transition hover:-translate-y-0.5 hover:bg-[#24554b] active:translate-y-0">
+                  ลงโพสต์ หาเพื่อนช่วย <span className="text-[#d7f36b]">↗</span>
+                </button>
+                <p className="text-center text-[11px] text-[#939c95]">เช็กเบอร์กับรายละเอียดให้ชัวร์ก่อนโพสต์นะ</p>
+              </form>
+            </div>
+          </aside>
+        </div>
       </main>
     </div>
   );

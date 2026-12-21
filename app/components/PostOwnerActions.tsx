@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import type { JobRecord } from '@/types';
 // อย่าลืมเช็ก path import ให้ตรงกับโฟลเดอร์ใหม่ของคุณนะครับ
 import { deleteJob, updateJob } from '../actions/jobs';
 
-export default function PostOwnerActions({ job }: { job: any }) {
+export default function PostOwnerActions({ job }: { job: JobRecord }) {
   const [isEditing, setIsEditing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -26,7 +27,7 @@ export default function PostOwnerActions({ job }: { job: any }) {
   };
 
   const handleDelete = async () => {
-    if (window.confirm('🚨 แน่ใจนะว่าจะลบโพสต์นี้? (ลบแล้วกู้ไม่ได้เด้อ)')) {
+    if (window.confirm('ลบโพสต์นี้เลยไหม? ลบแล้วกู้คืนไม่ได้นะ')) {
       await deleteJob(job._id);
     }
   };
@@ -36,7 +37,7 @@ export default function PostOwnerActions({ job }: { job: any }) {
     return (
       <div className="mt-4 p-5 bg-amber-50/60 border border-amber-200 rounded-2xl shadow-inner transition-all duration-300">
         <div className="flex items-center gap-2 mb-4 border-b border-amber-200/60 pb-2">
-          <span className="text-amber-600 font-bold text-sm">✏️ แก้ไขรายละเอียดงาน</span>
+          <span className="text-amber-700 font-bold text-sm">✏️ อัปเดตโพสต์ของเรา</span>
         </div>
 
         <form action={handleUpdate} className="flex flex-col gap-3.5">
@@ -120,13 +121,13 @@ export default function PostOwnerActions({ job }: { job: any }) {
         onClick={() => setIsEditing(true)}
         className="flex-1 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold py-3 rounded-xl transition-all text-sm border border-amber-200/60 shadow-sm active:scale-95 flex items-center justify-center gap-2"
       >
-        <span>✏️</span> แก้ไขโพสต์
+        <span>✏️</span> แก้โพสต์
       </button>
       <button 
         onClick={handleDelete}
         className="flex-1 bg-red-50 hover:bg-red-100 text-red-600 font-bold py-3 rounded-xl transition-all text-sm border border-red-100 shadow-sm active:scale-95 flex items-center justify-center gap-2"
       >
-        <span>🗑️</span> ลบทิ้ง
+        <span>🗑️</span> ลบโพสต์
       </button>
     </div>
   );

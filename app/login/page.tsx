@@ -8,22 +8,22 @@ type AuthMode = 'login' | 'register' | 'forgot';
 
 const modeCopy: Record<AuthMode, { eyebrow: string; title: string; description: string; button: string }> = {
   login: {
-    eyebrow: 'Welcome back',
-    title: 'กลับมารับงานที่ใช่สำหรับคุณ',
-    description: 'เข้าสู่ระบบเพื่อดูงานใหม่ เช็กงานที่รับไว้ และจัดการรายได้ของคุณ',
-    button: 'เข้าสู่ระบบ',
+    eyebrow: 'ดีใจที่กลับมา ✦',
+    title: 'พร้อมลุยงาน\nเก็บค่าขนมยัง?',
+    description: 'มีงานใหม่รออยู่ เช็กงานที่รับไว้ แล้วไปลุยกันต่อเลย',
+    button: 'เข้าไปดูงาน',
   },
   register: {
-    eyebrow: 'Start your journey',
-    title: 'สร้างโอกาสใหม่ในแบบของคุณ',
-    description: 'สมัครบัญชีนักศึกษา แล้วเริ่มเชื่อมต่อกับงานดีๆ รอบตัวคุณ',
-    button: 'สร้างบัญชี',
+    eyebrow: 'เริ่มทางของเรา ✦',
+    title: 'มีสกิลอะไร\nเอามาปล่อยของ',
+    description: 'สร้างบัญชีนักศึกษา แล้วเจองานที่เข้ากับเวลาและความถนัดของคุณ',
+    button: 'เปิดบัญชีเลย',
   },
   forgot: {
-    eyebrow: 'Account recovery',
-    title: 'กลับเข้าสู่บัญชีของคุณ',
-    description: 'ยืนยันตัวตนด้วยรหัสลับ แล้วตั้งรหัสผ่านใหม่ได้ทันที',
-    button: 'ตั้งรหัสผ่านใหม่',
+    eyebrow: 'กู้บัญชีกลับมา ✦',
+    title: 'ลืมรหัสไม่เป็นไร\nกลับมาได้เสมอ',
+    description: 'ใช้รหัสนักศึกษากับ PIN ที่ตั้งไว้ เพื่อเปลี่ยนรหัสผ่านใหม่',
+    button: 'ตั้งรหัสใหม่',
   },
 };
 
@@ -57,17 +57,17 @@ export default function LoginPage() {
           ? await registerStudent(formData)
           : await resetPassword(formData);
 
-      if (result?.error) {
+      if ('error' in result && result.error) {
         setError(result.error);
         return;
       }
 
-      if (mode === 'login' && result?.success) {
+      if (mode === 'login' && 'success' in result && result.success) {
         router.push('/');
         return;
       }
 
-      if (result?.success) {
+      if ('success' in result && result.success) {
         const successMessage = 'message' in result && typeof result.message === 'string' ? result.message : 'ดำเนินการสำเร็จ';
         setMessage(successMessage);
         setMode('login');
@@ -104,13 +104,13 @@ export default function LoginPage() {
           </div>
 
           <div className="relative z-10 mt-16 max-w-xl lg:mt-0">
-            <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-[#d7f36b]"><span className="h-px w-10 bg-[#d7f36b]" /> Work that moves you</p>
-            <h1 className="kanit max-w-lg text-5xl font-bold leading-[0.98] tracking-tight sm:text-7xl">งานเล็กๆ <span className="text-[#d7f36b]">เปลี่ยน</span> วันธรรมดาได้</h1>
-            <p className="sarabun mt-7 max-w-md text-base leading-relaxed text-white/70 sm:text-lg">พื้นที่ที่นักศึกษาหางานที่เข้ากับเวลา ความถนัด และชีวิตจริงของตัวเองได้ง่ายขึ้น</p>
+            <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-[#d7f36b]"><span className="h-px w-10 bg-[#d7f36b]" /> งานดี ๆ อยู่ใกล้กว่าที่คิด</p>
+            <h1 className="kanit max-w-lg text-5xl font-bold leading-[0.98] tracking-tight sm:text-7xl">มีเวลาว่าง<br />ก็หา<span className="text-[#d7f36b]">ค่าขนม</span>ได้</h1>
+            <p className="sarabun mt-7 max-w-md text-base leading-relaxed text-white/70 sm:text-lg">พื้นที่หางานของเด็กมหาลัย เลือกงานตามเวลาว่าง แล้วโตไปพร้อมเพื่อน ๆ รอบตัว</p>
 
             <div className="mt-10 grid max-w-lg grid-cols-2 gap-3 sm:mt-14 sm:gap-4">
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm sm:p-5"><span className="text-2xl font-black text-[#d7f36b]">01</span><p className="sarabun mt-3 text-sm text-white/70">เลือกงานที่เข้ากับจังหวะชีวิต</p></div>
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm sm:p-5"><span className="text-2xl font-black text-[#ef7258]">02</span><p className="sarabun mt-3 text-sm text-white/70">สร้างรายได้จากทักษะของคุณ</p></div>
+              <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm sm:p-5"><span className="text-2xl font-black text-[#d7f36b]">01</span><p className="sarabun mt-3 text-sm text-white/70">งานใกล้มอ เลือกเวลาที่ไหว</p></div>
+              <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm sm:p-5"><span className="text-2xl font-black text-[#ef7258]">02</span><p className="sarabun mt-3 text-sm text-white/70">มีสกิลก็รับงาน มีงานก็โพสต์ได้</p></div>
             </div>
           </div>
 
@@ -119,11 +119,11 @@ export default function LoginPage() {
 
         <section className="flex flex-1 items-center justify-center px-5 py-12 sm:px-10 lg:px-16 lg:py-16">
           <div className="w-full max-w-[470px]">
-            <div className="mb-9 flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-[0.22em] text-[#718078]">Secure access</span><span className="flex items-center gap-2 text-xs font-bold text-[#718078]"><i className="h-2 w-2 rounded-full bg-[#6bbf75]" /> Online</span></div>
+            <div className="mb-9 flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-[0.22em] text-[#718078]">เข้าระบบแป๊บเดียว</span><span className="flex items-center gap-2 text-xs font-bold text-[#718078]"><i className="h-2 w-2 rounded-full bg-[#6bbf75]" /> พร้อมลุย</span></div>
 
-            <div className="mb-8"><p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-[#ef7258]">{copy.eyebrow}</p><h2 className="kanit text-4xl font-bold leading-tight tracking-tight text-[#173b35] sm:text-5xl">{copy.title}</h2><p className="sarabun mt-4 max-w-md text-base leading-relaxed text-[#718078]">{copy.description}</p></div>
+            <div className="mb-8"><p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-[#ef7258]">{copy.eyebrow}</p><h2 className="kanit whitespace-pre-line text-4xl font-bold leading-tight tracking-tight text-[#173b35] sm:text-5xl">{copy.title}</h2><p className="sarabun mt-4 max-w-md text-base leading-relaxed text-[#718078]">{copy.description}</p></div>
 
-            <div className="mb-8 flex border-b border-[#d8ddd7]"><button type="button" onClick={() => changeMode('login')} className={`relative px-1 pb-4 text-sm font-bold transition-colors ${mode === 'login' ? 'text-[#173b35]' : 'text-[#9ca59e]'}`}>เข้าสู่ระบบ{mode === 'login' && <span className="absolute -bottom-px left-0 right-0 h-0.5 bg-[#ef7258]" />}</button><button type="button" onClick={() => changeMode('register')} className={`relative ml-7 px-1 pb-4 text-sm font-bold transition-colors ${mode === 'register' ? 'text-[#173b35]' : 'text-[#9ca59e]'}`}>สมัครสมาชิก{mode === 'register' && <span className="absolute -bottom-px left-0 right-0 h-0.5 bg-[#ef7258]" />}</button></div>
+            <div className="mb-8 flex border-b border-[#d8ddd7]"><button type="button" onClick={() => changeMode('login')} className={`relative px-1 pb-4 text-sm font-bold transition-colors ${mode === 'login' ? 'text-[#173b35]' : 'text-[#9ca59e]'}`}>เข้าสู่ระบบ{mode === 'login' && <span className="absolute -bottom-px left-0 right-0 h-0.5 bg-[#ef7258]" />}</button><button type="button" onClick={() => changeMode('register')} className={`relative ml-7 px-1 pb-4 text-sm font-bold transition-colors ${mode === 'register' ? 'text-[#173b35]' : 'text-[#9ca59e]'}`}>สมัครใหม่{mode === 'register' && <span className="absolute -bottom-px left-0 right-0 h-0.5 bg-[#ef7258]" />}</button></div>
 
             {error && <div role="alert" className="mb-5 border-l-4 border-[#ef7258] bg-[#fff0eb] px-4 py-3 text-sm font-bold text-[#b84c38]">{error}</div>}
             {message && <div role="status" className="mb-5 border-l-4 border-[#6bbf75] bg-[#edf8ed] px-4 py-3 text-sm font-bold text-[#397d43]">{message}</div>}
@@ -141,7 +141,7 @@ export default function LoginPage() {
             </form>
 
             <div className="mt-7 flex items-center justify-between text-sm">{mode === 'login' ? <button type="button" onClick={() => changeMode('forgot')} className="font-bold text-[#718078] underline decoration-[#ef7258] underline-offset-4 transition hover:text-[#173b35]">ลืมรหัสผ่าน?</button> : <button type="button" onClick={() => changeMode('login')} className="font-bold text-[#718078] transition hover:text-[#173b35]">← กลับเข้าสู่ระบบ</button>}<span className="text-xs text-[#9ca59e]">ข้อมูลของคุณปลอดภัย</span></div>
-            <p className="sarabun mt-12 text-center text-xs leading-relaxed text-[#9ca59e]">การเข้าสู่ระบบแสดงว่าคุณยอมรับเงื่อนไขการใช้งาน UniWork</p>
+            <p className="sarabun mt-12 text-center text-xs leading-relaxed text-[#9ca59e]">เข้ามาหางาน แชร์งาน แล้วเติบโตไปด้วยกันกับ UniWork</p>
           </div>
         </section>
       </div>
