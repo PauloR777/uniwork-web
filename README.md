@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UniWork Full Stack
 
-## Getting Started
+UniWork is split into two applications:
 
-First, run the development server:
+- `app/`: Next.js frontend and page rendering.
+- `backend/`: NestJS REST API. Authentication, authorization, validation, and data access live here.
+- MongoDB: accessed only by NestJS through Mongoose.
+
+## Requirements
+
+- Node.js 20 or newer
+- npm
+- A MongoDB database (local or Atlas)
+
+## Configuration
+
+Copy `.env.example` to `.env.local` in the project root and fill in:
+
+- `MONGODB_URI`: the real MongoDB connection string.
+- `JWT_SECRET`: a long random secret used to sign login sessions.
+- `BACKEND_URL`: keep `http://localhost:4000` for local development.
+
+Never commit `.env.local` or real credentials.
+
+## Install and run
+
+Install the frontend dependencies from the project root:
+
+```bash
+npm ci
+```
+
+Install NestJS dependencies:
+
+```bash
+npm --prefix backend install
+```
+
+Run the backend and frontend in separate terminals:
+
+```bash
+npm run backend:dev
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. Next.js routes `/api/*` to NestJS at port 4000. The login cookie is HTTP-only, and NestJS validates it on protected API routes.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Production builds
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run backend:build
+npm run build
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Start the built NestJS API and Next.js app separately with `npm run backend:start` and `npm start`.
